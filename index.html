@@ -1,6 +1,7 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>作文フィッシング</title>
+<meta name="claude:search" content="高校推薦入試の作文を練習するゲーム型の学習アプリ。問題文の問いと条件を見分ける、段落を並べる、良い文を選ぶ、友達の作文のまちがいを見つける、お手本作文を読むなどのゲームで、正解すると魚が釣れて図鑑が集まる。明るい海図風の画面。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -241,6 +242,20 @@ canvas.spr{image-rendering:pixelated}
 .zt-n{font-size:12px;font-weight:700;line-height:1.3;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 .zt-r{font-size:11px;color:var(--sub)}
 .ztile.shake{animation:shake .35s}
+
+/* 第3弾 */
+.akasheet{line-height:2.2}
+.asent{cursor:pointer;border-radius:3px;padding:2px 1px;text-decoration:underline dashed #c99a90 1px;text-underline-offset:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.asent:hover{background:#fdecea}
+.asent:focus-visible{outline:2px solid var(--ng)}
+.asent.abad{background:#fde0de;text-decoration:underline wavy var(--ng) 2px;text-underline-offset:6px}
+.asent.amiss{background:#eceff1;text-decoration:line-through}
+.fixbox{margin-top:8px;background:var(--okbg);border:1.5px solid var(--ok);border-radius:8px;padding:8px 10px;font-size:14px}
+.libd{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 12px}
+.libd summary{cursor:pointer;font-family:var(--f-disp);font-size:15px}
+.libtext p{margin:8px 0;font-size:15px;line-height:1.9}
+.librole{display:inline-block;color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;line-height:1.7}
+.libq{font-size:18px;margin:4px 0}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 </style>
 
@@ -1507,7 +1522,8 @@ function newUnlocks(){const n=UNL.filter(u=>isOpen(u.id)&&!S.ann.includes(u.id))
 const tierOK=t=>t===1||(t===2&&isOpen("t2"))||(t===3&&isOpen("t3"));
 
 /* ===== 連続チャレンジ（その日のミッションを全部クリアした日） ===== */
-function missionKeys(){if(!isOpen("plan"))return["tag","puz","bet"];const n=Math.floor(new Date().setHours(0,0,0,0)/864e5);return n%2?["tag","plan","bet"]:["tag","puz","bet"]}
+function missionKeys(){if(!isOpen("plan"))return["tag","puz","bet"];const n=Math.floor(new Date().setHours(0,0,0,0)/864e5);
+ const R=[["tag","puz","bet"],["aka","plan","lib"],["tag","lib","bet"],["aka","puz","plan"]];return R[((n%4)+4)%4]}
 function streak(){let n=0,d=new Date();if(!(S.days[ymd(d)]||{}).bonus)d.setDate(d.getDate()-1);while((S.days[ymd(d)]||{}).bonus){n++;d.setDate(d.getDate()-1)}return n}
 const nextItem=()=>ITEMS.find(i=>!S.items[i.name]);
 
@@ -1637,7 +1653,7 @@ function gcard(k,d){const g=GAMES[k];const locked=g.lock&&!isOpen(g.lock);const 
  const st=locked?`<span class="check">LOCK</span>`:d[k]?`<span class="check on">CLEAR</span>`:rev?`<span class="check rev">復習 ${rev}</span>`:`<span class="check">未</span>`;
  const u=g.lock&&UNL.find(x=>x.id===g.lock);
  return `<button class="gcard ${locked?"locked":""}" data-g="${k}" ${locked?'aria-disabled="true"':""}><span class="gicon" style="background:${g.col}">${g.icon}</span><span><span class="gname">${g.name}</span>${isNew?'<span class="newbadge">NEW</span>':""}<br><span class="gdesc">${locked?`Lv.${u.lv} か ${md(u.date)} で解放`:g.desc}</span></span>${st}</button>`}
-function skillPanel(){const list=[["s:tag","問いと条件を見分ける"],["s:puz","段落の組み立て"],...(isOpen("plan")?[["s:plan","設計図づくり"]]:[]),...BETK().map(k=>[k,SKILLS[k.slice(2)]])];
+function skillPanel(){const list=[["s:tag","問いと条件を見分ける"],["s:puz","段落の組み立て"],["s:aka","まちがいを見つける"],["s:lib","作文を読み取る"],...(isOpen("plan")?[["s:plan","設計図づくり"]]:[]),...BETK().map(k=>[k,SKILLS[k.slice(2)]])];
  const m=list.filter(([k])=>stars(k)>=4).length;
  return `<section class="card"><div class="sec-h"><h2>身についた力</h2><span class="small">マスター ${m} / ${list.length}</span></div>
  <p class="small" style="margin:2px 0 8px">一発で正解すると★が1つ増え、次の復習までの日数が延びます。まちがえると★0に戻り、次の日にまた出ます。★4つでマスター。</p>
@@ -1648,7 +1664,7 @@ let T;
 const promptOf=k=>PROMPTS.find(p=>"t:"+p.id===k);
 function startTag(){begin();const ks=prior(TAGK()).slice(0,3);
  T={list:ks.map(k=>({p:promptOf(k),retry:false,due:isDue(k)})),used:new Set(ks),i:0,mode:"q",gained:0,first:0,combo:0,retries:0};tagQ()}
-function tagQ(){view="tag";const it=T.list[T.i],p=it.p;T.marks=p.chunks.map(()=>null);T.mode="q";T.done=false;const hard=PTIER[p.id]===3;
+function tagQ(){view="tag";const it=T.list[T.i],p=it.p;T.marks=p.chunks.map(()=>null);T.mode="q";T.done=false;const hard=PTIER[p.id]===3||new Set(p.chunks.filter(c=>c[0]==="q").map(c=>c[2])).size>=3;
  app.innerHTML=`${topbar("問い分解クエスト",`${T.i+1} / ${T.list.length}`)}
  <div class="tags"><span class="tag ${p.past?"past":hard?"hard":""}">${p.label}</span>${it.retry?'<span class="tag retry">やり直し：別の問題で</span>':it.due?'<span class="tag rev">復習</span>':""}</div>
  <div class="rule"><b style="color:var(--q)">青ペン＝問い</b>：<b>何について</b>答えるか。テーマや「なぜ〜か」「どのように〜か」。<br><b style="color:var(--cond)">黄ペン＝条件</b>：<b>どう</b>答えるか。「一つ挙げ」「一つ選び」「説明して」「体験をふまえて」「具体的に」「字数」など。<br>前置きの文には印を付けない。点線の部分だけタップできるよ。${hard?"<br><b style='color:var(--signal)'>難問：問いが3つあるかも！</b>":""}</div>
@@ -1815,7 +1831,7 @@ function mockCheck(){view="mockc";const used=50*60-M.left;
 const SYNC_URL="https://script.google.com/macros/s/AKfycbxDXgTr7EMq58QXpMf3fVPlQnsrI9eF3fwIID66se76HalJnp67muJDtJH3FdFspFNS/exec";
 const canSync=()=>/^https:\/\/script\.google\.com\//.test(SYNC_URL);
 function makeSummary(){const L=lvOf(S.xp);const days={};for(let i=0;i<28;i++){const k=addDays(-i);const d=S.days[k];if(d){days[k]=d.bonus?2:Object.keys(d).length?1:0}}
- const sk=[["s:tag","問いと条件を見分ける"],["s:puz","段落の組み立て"],...(isOpen("plan")?[["s:plan","設計図づくり"]]:[]),...BETK().map(k=>[k,SKILLS[k.slice(2)]])];
+ const sk=[["s:tag","問いと条件を見分ける"],["s:puz","段落の組み立て"],["s:aka","まちがいを見つける"],["s:lib","作文を読み取る"],...(isOpen("plan")?[["s:plan","設計図づくり"]]:[]),...BETK().map(k=>[k,SKILLS[k.slice(2)]])];
  const u=UNL.find(x=>x.id==="mock");const wbn=S.mock.filter(m=>m.date>=WB_START&&m.date<=WB_END).length;
  return {lv:L,title:titleOf(L).name,xp:S.xp,streak:streak(),zukan:zCount(),zukanAll:FISH.length,items:Object.keys(S.items),
   missions:missionKeys().map(k=>({name:GAMES[k].name,done:!!today()[k]})),days,
@@ -1858,8 +1874,188 @@ function finish(key,gained,line,extra){stopTimer();const r=markDone(key);if(r.co
  syncPush({game:GAMES[key].name,result:line+(notes.length?"／"+notes.join("／"):""),xp:gained,lv:L,streak:streak(),zukan:zCount()+"/"+FISH.length,
   fish:CATCH.map(c=>c.f.n+(c.isNew?"(NEW)":"")+" "+c.z+"cm").join("、"),wrong:WR.join("、")})}
 
+
+/* ===== 第3弾：新しい過去問・新ジャンル・新ゲーム ===== */
+// 令和2〜4年度の過去問（探究・社会系）
+PROMPTS.push(
+ {id:"r4",label:"令和4年度 過去問",past:true,chunks:[
+  ["q","あなたが関心のある「環境問題」",1],["t","について"],["c","原因を挙げながら一つ"],["t","述べ、"],
+  ["q","その問題に対してどのような取り組みをしたか",2],["t","、"],["c","あなたの体験をふまえて"],["t","書きなさい。また、"],
+  ["q","その取り組みを通して高校生活で学びたいこと",3],["t","を"],["c","500字以上600字以内で"],["t","書きなさい。"]]},
+ {id:"r3",label:"令和3年度 過去問",past:true,chunks:[
+  ["i","本校は「課題解決に向けて積極的に探究する意欲のある生徒」を求めていますが、"],
+  ["q","あなたが中学校までで課題解決に取り組んだ体験",1],["t","を"],["c","具体的に"],["t","説明しなさい。また、"],
+  ["q","その体験を通して学んだこと",2],["t","と、"],["q","それを高校でどう活かすか",3],["t","を"],["c","500字以上600字以内で"],["t","書きなさい。"]]},
+ {id:"r2",label:"令和2年度 過去問",past:true,chunks:[
+  ["q","あなたは今までどのようなことに「知的好奇心」を抱いてきましたか。",1],["c","あなたの体験・見聞などをふまえて"],["t","書きなさい。また、"],
+  ["q","その「知的好奇心」をもとに、本校に入学後取り組みたいことは何ですか。",2],["c","500字以上600字以内で"],["t","書きなさい。"]]},
+ // 新ジャンルの想定問題
+ {id:"g1",label:"想定問題（探究）",chunks:[
+  ["i","世の中には、まだわかっていないことがたくさんあります。"],
+  ["q","最近あなたが「もっと知りたい」と思ったニュースや出来事",1],["t","を"],["c","一つ挙げ"],["t","、"],["q","なぜ興味をもったのか",1],["t","を書きなさい。また、"],
+  ["q","それを本校でどのように調べ、深めていきたいか",2],["t","、"],C1,C2,T1]},
+ {id:"g2",label:"想定問題（探究）",chunks:[
+  ["i","私たちの身の回りには、解決すべき課題が数多くあります。"],
+  ["q","あなたの身の回りや地域にある課題",1],["t","を"],["c","一つ挙げ"],["t","、"],["c","その原因を考えて"],["t","書きなさい。また、"],
+  ["q","その課題の解決のために、本校での学びをどのように生かしたいか",2],["t","、"],C1,C2,T1]},
+ {id:"g3",label:"想定問題（社会）",chunks:[
+  ["i","日本では、まだ食べられる食品が毎日大量に捨てられています（食品ロス）。"],
+  ["q","この問題についてのあなたの考え",1],["t","を、"],["c","身近な体験をふまえて"],["t","書きなさい。また、"],
+  ["q","水産を学ぶ立場から、食品ロスを減らすためにできること",2],["t","を、"],C1,C2,T1]},
+ {id:"g4",label:"想定問題（社会）",chunks:[
+  ["i","伊豆大島は火山の島であり、自然災害への備えが大切です。"],
+  ["q","あなたがこれまでに防災について学んだり体験したりしたこと",1],["t","を書き、"],
+  ["q","高校生活で、自分や仲間の命を守るためにどのように行動したいか",2],["t","を、"],C1,C2,T1]},
+ {id:"g5",label:"想定問題（社会）",chunks:[
+  ["i","AIやドローンなどの新しい技術が、さまざまな仕事で使われ始めています。"],
+  ["q","漁業や海の仕事に、新しい技術がどのように役立つと考えるか",1],["t","、"],["c","あなたの知っていることをふまえて"],["t","書きなさい。また、"],
+  ["q","本校でどのようなことを学び、技術とどう向き合いたいか",2],["t","、"],C2,T1]},
+ {id:"g6",label:"想定問題（人間性）",chunks:[
+  ["i","集団の中では、一人ひとりがさまざまな役割を担っています。"],
+  ["q","あなたが集団の中で果たしてきた役割",1],["t","を"],["c","一つ挙げ"],["t","、"],["q","その経験から学んだこと",1],["t","を書きなさい。また、"],
+  ["q","本校の集団生活で、どのような役割を果たしたいか",2],["t","、"],C1,C2,T1]},
+ {id:"g7",label:"想定問題（人間性）",chunks:[
+  ["q","あなたがこれまでに出会った本や言葉の中で、心に残っているもの",1],["t","を"],["c","一つ挙げ"],["t","、"],["q","その理由",1],["t","を書きなさい。また、"],
+  ["q","それを高校生活にどのように生かしたいか",2],["t","、"],C1,C2,T1]}
+);
+Object.assign(PTIER,{g1:2,g2:2,g3:2,g4:2,g5:2,g6:2,g7:2});
+{const r5=PROMPTS.find(p=>p.id==="rine");if(r5)r5.label="令和5年度 過去問";}
+
+// 新しいお手本作文（段落パズルと作文図書館で使う）
+ESSAYS.push(
+ {id:"e9",prompt:"r2",title:"魚の「なぜ」を追いかける",paras:[
+  "私が知的好奇心を抱いてきたのは、魚の「なぜ」である。なぜこの魚はこの形なのか、なぜこの季節に釣れるのか。そうした疑問を一つずつ調べることが、私は何より好きだ。釣りに行くたびに、新しい疑問が生まれる。",
+  "小学四年生の夏、父と行った堤防で、同じ場所なのに朝と昼で釣れる魚がまったくちがうことに気づいた。不思議に思った私は、図鑑やインターネットで調べ、釣れた魚と時刻、天気をノートに記録し始めた。そのノートは、今では三冊目になっている。近くの水族館で、飼育員さんに質問したこともある。",
+  "記録を続けるうちに、潮の満ち引きや水温によって、魚の動きが変わることがわかってきた。たとえば、夏の朝にアジがよく釣れたのは、日が高くなると水温が上がり、魚が深い場所へ移るからだと考えた。本で読んだ知識が、自分の記録で確かめられたとき、とてもうれしかった。自分で疑問を見つけ、調べ、確かめることで、知識が本当の意味で自分のものになると実感した。",
+  "本校では、この知的好奇心をもとに、海の環境と魚の生態の関係を研究したい。実習で実際の海に出て記録をとり、自分の仮説を確かめたい。また、仲間と記録を共有し、より多くのデータで調べてみたい。そして、学んだことを、資源を守りながら続けられる漁業に役立てられる人になりたい。"]},
+ {id:"e10",prompt:"r3",title:"忘れ物を減らす作戦",paras:[
+  "私が中学校で取り組んだ課題解決は、クラスの忘れ物を減らす活動である。学級委員として、クラスの困りごとを自分たちの力で解決したいと考えた。小さな問題でも、放っておけばクラス全体の雰囲気が悪くなると思ったからだ。",
+  "二年生の一学期、私のクラスは忘れ物の数が学年で一番多かった。そこで私は、まず一週間、何がいつ忘れられているのかを記録した。すると、忘れ物の半分以上が、月曜日の体育着だとわかった。原因は、週末に持ち帰ったまま、準備を忘れてしまうことだった。ただ注意し合うだけでは、同じことがくり返されていたのである。",
+  "私は、金曜日の帰りの会で、月曜日の持ち物を全員で確認する時間をつくることを提案した。一か月後、忘れ物は半分に減った。また、確認の係を日替わりにしたことで、全員が自分のこととして取り組むようになった。この経験から、課題を解決するには、思いつきで動くのではなく、原因を調べてから対策を考えることが大切だと学んだ。",
+  "高校では、実習や寮生活の中で、さまざまな課題に出会うと思う。そのときは、まず記録をとって原因を調べ、仲間と話し合って対策を考えたい。うまくいかなかったときも、やり方を見直して、何度でも挑戦したい。この経験を生かし、課題の解決に向けて積極的に探究する生徒になりたい。"]},
+ {id:"e11",prompt:"r4",title:"川から海を守る",paras:[
+  "私が関心のある環境問題は、海洋プラスチックごみの問題である。原因の一つは、街で捨てられたごみが、川を通って海へ流れ出ることだ。陸のごみが、海の問題になっているのである。日本の海岸にも、毎年たくさんのごみが流れ着いている。",
+  "私は中学二年生のとき、地域の川の清掃活動に参加した。河口近くの草むらには、ペットボトルやお菓子の袋が数えきれないほど引っかかっていた。中には、何年も前に作られたお菓子の袋もあり、集めたごみは両手に持ちきれないほどだった。そのごみの多くが、海まで流れていく途中なのだと知り、とても驚いた。",
+  "それ以来、私は月に一度の清掃活動を続け、拾ったごみの種類と数を記録している。また、その記録をもとに学校で発表し、ごみを捨てないよう呼びかけた。最近では、友達も一緒に参加してくれるようになった。小さな取り組みでも、続けることで周りの人の意識が変わることを感じている。",
+  "高校では、この取り組みの中で生まれた疑問をもとに、海のごみが魚や生き物に与える影響を学びたい。例えば、海岸に流れ着くごみの量を季節ごとに調べ、どこから来たのかを考えたい。そして、調べたことを地域の人に伝え、川と海をつなげて守る活動を広げていきたい。"]},
+ {id:"e12",prompt:"g4",title:"いざというときに動ける力",paras:[
+  "私は、命を守るためには、一人ひとりが「自分で判断して動ける力」をもつことが大切だと考える。災害は、いつ、どこで起きるかわからないからだ。特に、海や火山に囲まれた場所では、一人ひとりの判断が命を左右することもある。",
+  "中学一年生のとき、学校で予告なしの避難訓練があった。地震を知らせる放送が流れた瞬間、私は何をすればいいかわからず、その場で立ちすくんでしまった。友達の声で我に返り、ようやく机の下にもぐった。訓練だとわかっていても、心臓がどきどきしていた。もし本当の地震だったらと思うと、とてもこわくなった。",
+  "訓練のあと、私は家族と避難場所や連絡の方法を話し合い、非常用の持ち出し袋を準備した。家の近くの避難場所まで、実際に家族と歩いてみたこともある。決まりを知っているだけでは、いざというときに体が動かない。日ごろから考えて備えておくことが、自分の命を守ることにつながると学んだ。",
+  "大島は火山の島であり、本校では海での実習も多い。私は入学したらすぐに避難経路や安全の決まりを確認し、仲間とも声をかけ合いたい。寮の防災訓練にも、本番のつもりで真剣に参加したい。自分と仲間の命を守れる行動を、三年間で確実に身に付けていきたい。"]}
+);
+
+/* ===== 作文図書館（読んで学ぶ） ===== */
+const LIBX={
+ e1:{exp:"体育祭の大縄跳びで、練習に来なくなった人に一人ずつ話を聞いた",learn:"話すことと同じくらい、相手の話を聞くことが大切"},
+ e2:{exp:"合唱コンクールで、二人組の昼休み練習を提案した",learn:"一人ひとりが支え合うと、集団の力が何倍にもなる"},
+ e3:{exp:"漁港の朝市で、漁師さんから魚が減った話を聞いた",learn:"魚は「とる」だけでなく「育てる・守る」ことが大切"},
+ e4:{exp:"伊豆の海でシュノーケリングをして、流れ着いたごみを見た",learn:"海の環境を守るための知識と技術が必要"},
+ e5:{exp:"苦手な水泳で、目標を小さく分けて25mを泳ぎ切った",learn:"大きな目標も、小さな一歩の積み重ねで達成できる"},
+ e6:{exp:"林間学校で、片付けの分担表を作った",learn:"相手の事情を考えて行動することが大切"},
+ e7:{exp:"自由研究で、メダカの卵がかえるまで実験を続けた",learn:"失敗は、次に成功するための手がかりになる"},
+ e8:{exp:"大島を訪れ、三原山と港の漁師さんの話に驚いた",learn:"自然の厳しさと恵みが、島の暮らしの中でつながっている"},
+ e9:{exp:"朝と昼で釣れる魚がちがう理由を、ノートに記録して調べ続けた",learn:"自分で調べて確かめると、知識が本当に自分のものになる"},
+ e10:{exp:"クラスの忘れ物を一週間記録して、原因を見つけた",learn:"思いつきでなく、原因を調べてから対策を考えることが大切"},
+ e11:{exp:"川の清掃活動に参加し、ごみの種類と数を記録し続けた",learn:"小さな取り組みでも、続けると周りの意識が変わる"},
+ e12:{exp:"予告なしの避難訓練で立ちすくみ、家族と備えを話し合った",learn:"日ごろから考えて備えることが、命を守ることにつながる"}
+};
+const LIBK=()=>ESSAYS.filter(e=>LIBX[e.id]).map(e=>"b:"+e.id);
+const qText=p=>p.chunks.filter(c=>c[0]==="q").map(c=>c[1]).join("…");
+let LB;
+function libQs(e){const o=shuffle(ESSAYS.filter(x=>x.id!==e.id&&LIBX[x.id]));const me=LIBX[e.id];const pr=PROMPTS.find(p=>p.id===e.prompt);
+ const others=shuffle(PROMPTS.filter(p=>p.id!==e.prompt&&!ESSAYS.some(x=>x.prompt===p.id&&x.id===e.id)));
+ return [
+  {q:"この作文の筆者がした「体験」はどれ？",a:me.exp,o:[me.exp,LIBX[o[0].id].exp,LIBX[o[1].id].exp],why:"体験の段落（第2段落）に書かれている内容です。"},
+  {q:"筆者が体験から「学んだこと」はどれ？",a:me.learn,o:[me.learn,LIBX[o[2].id].learn,LIBX[o[3].id].learn],why:"学びは第3段落に書かれています。体験と学びがつながっているかに注目しよう。"},
+  {q:"この作文は、どの問題に答えたもの？",a:qText(pr),o:[qText(pr),qText(others[0]),qText(others[1])],why:"第1段落の最初の一文が、問いへの答えになっています。最初の一文で、どの問題の作文かがわかるのが良い作文です。"}
+ ].map(x=>({...x,o:shuffle(x.o)}))}
+function startLib(){begin();S.seen.open_lib=1;save();const k=prior(LIBK())[0];const e=ESSAYS.find(x=>"b:"+x.id===k);
+ LB={e,qs:libQs(e),i:-1,ok:0,gained:0,due:isDue(k)};libDraw()}
+function libEssay(e,open){const pr=PROMPTS.find(p=>p.id===e.prompt);const cols=["var(--q)","var(--signal)","var(--teal)","#c99400"];
+ const tot=e.paras.reduce((a,p)=>a+p.length+1,0);
+ return `<details class="libd" ${open?"open":""}><summary>${open?"作文":"作文をもう一度読む"}「${esc(e.title)}」（約${tot}字）</summary>
+ <div class="sheet" style="font-size:14px;line-height:1.9;background-image:none;margin:8px 0"><b>【問】</b> ${pr.chunks.map(c=>esc(c[1])).join("")}</div>
+ <div class="libtext">${e.paras.map((p,i)=>`<p><span class="librole" style="background:${cols[i]}">${ROLES[i]}</span>　${esc(p)}</p>`).join("")}</div></details>`}
+function libDraw(){view="lib";const e=LB.e,pr=PROMPTS.find(p=>p.id===e.prompt);
+ if(LB.i<0){app.innerHTML=`${topbar("作文図書館","読む → 3問")}
+  <div class="tags"><span class="tag ${pr.past?"past":""}">${pr.label}</span>${LB.due?'<span class="tag rev">復習</span>':""}</div>
+  <p class="howto">お手本作文を読もう。色の付いたラベルが、段落の役割だよ。読んだら、内容についての3問に答えよう。</p>
+  ${libEssay(e,true)}
+  <button class="bigbtn" id="go">読んだ！クイズへ（3問）</button>`;bindBack();document.getElementById("go").onclick=()=>{LB.i=0;libDraw()};window.scrollTo(0,0);return}
+ if(LB.i>=LB.qs.length){const all=LB.ok===LB.qs.length;grade("b:"+e.id,all);grade("s:lib",all);if(all){LB.gained+=20;S.xp+=20;save()}
+  return finish("lib",LB.gained,`${LB.qs.length}問中 ${LB.ok}問 正解`,all?"全問正解ボーナス +20 XP":"")}
+ const q=LB.qs[LB.i];
+ app.innerHTML=`${topbar("作文図書館",`${LB.i+1} / ${LB.qs.length}`)}
+  <h3 class="libq">${q.q}</h3>
+  <div class="choices">${q.o.map((t,n)=>`<button class="choice" data-n="${n}"><span class="ab">${"ABC"[n]}</span><span>${esc(t)}</span></button>`).join("")}</div>
+  <div id="fb"></div>${libEssay(e,false)}`;bindBack();window.scrollTo(0,0);
+ app.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{const n=+b.dataset.n,ok=q.o[n]===q.a;
+  app.querySelectorAll(".choice").forEach((x,j)=>{x.disabled=true;if(q.o[j]===q.a)x.classList.add("right");else if(j===n)x.classList.add("wrong")});
+  if(ok){LB.ok++;const xp=12;LB.gained+=xp;addXP(xp);sOK();catchFish()}else{sNG();WR.push("図書館「"+e.title+"」")}
+  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"good":"bad"}"><h3>${ok?"正解！":"ざんねん"}</h3>${esc(q.why)}</div><button class="bigbtn" id="nx" style="margin-top:10px">${LB.i+1<LB.qs.length?"つぎへ":"結果を見る"}</button>`;
+  document.getElementById("nx").onclick=()=>{LB.i++;libDraw()};document.getElementById("nx").scrollIntoView({block:"nearest",behavior:"smooth"})})}
+
+/* ===== 赤ペン先生（まちがいを見つける） ===== */
+const AKAK={wa:"話し言葉",nj:"ねじれ文",q:"問いからずれた文",am:"あいまいな文",bm:"文末のまざり",tg:"つなぎ言葉のまちがい",nn:"長すぎる文",dn:"段落に合わない文"};
+const AKA=[
+ {k:"wa",ctx:"体験の段落",s:["中学二年生の秋、私は文化祭の実行委員になった。","準備はめっちゃ大変で、毎日夜まで残って作業した。","それでも、仲間と協力して最後までやりとげた。"],bad:1,why:"「めっちゃ」は話し言葉。作文では使わない。",fix:"準備はとても大変で、毎日夜まで残って作業した。"},
+ {k:"wa",ctx:"理由を書く段落",s:["私は、海の環境を守る仕事に就きたいと考えている。","なので、本校で海洋環境について学びたい。","実習を通して、海を調べる方法を身に付けたい。"],bad:1,why:"文の初めの「なので」は話し言葉。",fix:"そのため、本校で海洋環境について学びたい。"},
+ {k:"wa",ctx:"体験の段落",s:["部活の練習は、毎朝六時から始まった。","最初はつらかったが、一か月で慣れてきた。","この経験で、続けることの大切さを学んだ。"],bad:0,why:"「部活」は略した言葉。正式な言い方で書く。",fix:"部活動の練習は、毎朝六時から始まった。"},
+ {k:"nj",ctx:"結論の段落",s:["私の夢は、漁師になって新鮮な魚を届けたい。","祖父が漁師で、小さいころから船に乗せてもらっていたからだ。","その夢のために、本校で漁業の技術を学びたい。"],bad:0,why:"「夢は」で始めたら「〜ことだ」で終える。",fix:"私の夢は、漁師になって新鮮な魚を届けることだ。"},
+ {k:"nj",ctx:"志望理由の段落",s:["私が本校を志望した理由は、海で実習ができる。","教室だけでは学べないことを、体験から学びたいと考えた。","特に、船での実習を楽しみにしている。"],bad:0,why:"「理由は」で始めたら「〜からだ」で終える。",fix:"私が本校を志望した理由は、海で実習ができるからだ。"},
+ {k:"nj",ctx:"学びの段落",s:["この経験から学んだことは、相手の気持ちを考えて話した。","言葉一つで、相手の受け取り方は大きく変わる。","これからも、相手の立場に立って話すことを心がけたい。"],bad:0,why:"「学んだことは」で始めたら「〜ことだ」「〜大切さだ」で終える。",fix:"この経験から学んだことは、相手の気持ちを考えて話す大切さだ。"},
+ {k:"q",ctx:"問い「コミュニケーションはなぜ大切か」の体験の段落",s:["中学二年生のとき、班で調べ学習の発表をした。","最初は意見がまとまらず、準備が進まなかった。","ちなみに、その日の給食はカレーで、とてもおいしかった。","そこで、一人ずつ意見を聞く時間をつくり、全員が納得する案にまとめた。"],bad:2,why:"問いと関係のない話。字数かせぎに見えてしまう。",fix:"（この文は消す）"},
+ {k:"q",ctx:"問い「本校で何を学びたいか」の段落",s:["本校では、魚を育てる技術を学びたい。","特に、限られた資源を守りながら育てる方法に関心がある。","また、私は野球も好きで、休みの日はよく試合を見に行く。"],bad:2,why:"「何を学びたいか」という問いと関係がない。",fix:"また、実習を通して、海で働くための体力も身に付けたい。"},
+ {k:"q",ctx:"問い「三つから一つ選び、理由を述べなさい」の段落",s:["私は、三つの中で「協力」が特に大事だと考える。","なぜなら、一人ではできないことも、仲間と力を合わせれば実現できるからだ。","しかし、「誠実」や「礼節」も同じくらい大切だと思う。"],bad:2,why:"一つを選ぶ問題なのに、ほかの二つも大切と書くと、考えがぼやける。",fix:"（この文は消し、選んだ「協力」の理由を深める文にする）"},
+ {k:"am",ctx:"体験の段落",s:["中学三年生の夏、私は地域の夏祭りでボランティアをした。","いろいろなことをして、とてもがんばった。","祭りが終わったあと、地域の方から「ありがとう」と声をかけられた。"],bad:1,why:"「いろいろ」「がんばった」では、何をしたのかがわからない。",fix:"会場のごみ拾いと、子ども向けの金魚すくいの受付を担当した。"},
+ {k:"am",ctx:"入学後の段落",s:["本校では、寮生活を通して自立した生活を身に付けたい。","そして、なんとなく成長できたらいいと思う。","将来は、その力を生かして海の仕事に就きたい。"],bad:1,why:"「なんとなく」「〜たらいい」はあいまいで、決意が伝わらない。",fix:"そして、自分のことは自分でできる力を、三年間で確実に身に付けたい。"},
+ {k:"am",ctx:"結果を書く段落",s:["私たちは、毎朝十五分の練習を一か月続けた。","その結果、けっこう上手になった。","本番では、クラス全員の声がそろった。"],bad:1,why:"「けっこう上手に」では、どれくらい変わったのかがわからない。変化を具体的に書く。",fix:"その結果、最初は途中で止まっていた合唱を、最後まで歌えるようになった。"},
+ {k:"bm",ctx:"結論の段落",s:["私は、海の生き物が好きだ。","特に、魚の体のしくみに興味があります。","本校で、魚の生態をくわしく学びたい。"],bad:1,why:"ほかの文は「だ・である」なのに、この文だけ「です・ます」。",fix:"特に、魚の体のしくみに興味がある。"},
+ {k:"bm",ctx:"体験の段落",s:["私は、中学校で生徒会の書記を務めた。","会議の記録をまとめ、全校に伝える仕事だった。","大変だったけど、やりがいがありました。"],bad:2,why:"「ありました」で文末がまざっている。「けど」も話し言葉。",fix:"大変だったが、やりがいがあった。"},
+ {k:"bm",ctx:"入学後の段落",s:["本校に入学したら、まず寮生活に慣れたい。","時間を守り、仲間と協力して生活します。","そして、勉強と実習の両方に全力で取り組みたい。"],bad:1,why:"「生活します」だけ「です・ます」になっている。",fix:"時間を守り、仲間と協力して生活したい。"},
+ {k:"tg",ctx:"体験の段落",s:["私は毎日、素振りを百回続けた。","しかし、試合でヒットを打てるようになった。","努力は結果につながると実感した。"],bad:1,why:"努力したから打てるようになった、という流れなので「しかし」は合わない。",fix:"その結果、試合でヒットを打てるようになった。"},
+ {k:"tg",ctx:"体験の段落",s:["私は、人前で話すのが苦手だった。","だから、生徒会選挙に立候補した。","苦手を乗り越えたいと思ったからだ。"],bad:1,why:"苦手なのに立候補した、という反対の流れなので「だから」は合わない。",fix:"それでも、生徒会選挙に立候補した。"},
+ {k:"tg",ctx:"話題を挙げる段落",s:["海の問題はたくさんある。","つまり、海洋ごみや水温の上昇、魚のとりすぎなどである。","私は、その中でも海洋ごみに関心がある。"],bad:1,why:"例を挙げるときは「たとえば」。「つまり」はまとめるときの言葉。",fix:"たとえば、海洋ごみや水温の上昇、魚のとりすぎなどである。"},
+ {k:"nn",ctx:"体験の段落",s:["中学二年生の春、私はバスケットボール部の副部長になった。","でも最初は部員をまとめられなくて、練習もばらばらで、先輩にも相談したけど、うまくいかなくて、毎日家で悩んでいた。","そこで、一人ひとりと話す時間をつくることにした。"],bad:1,why:"一文が長すぎて読みにくい。60字くらいを目安に区切る。「でも」「けど」も話し言葉。",fix:"しかし、最初は部員をまとめられなかった。先輩に相談してもうまくいかず、毎日悩んでいた。"},
+ {k:"nn",ctx:"体験の段落",s:["小学生のとき、祖父と初めて船で沖へ出たときに、魚が群れで泳いでいるのを見て、海の中にはまだ知らないことがたくさんあるのだと思って、それから図鑑を毎日読むようになったので、海が好きになった。","その気持ちは、今も変わらない。","だから、本校で海について深く学びたい。"],bad:0,why:"「〜て、〜て、〜ので」と、一つの文に出来事をつめこみすぎている。",fix:"小学生のとき、祖父と船で沖へ出た。魚の群れを見て、海には知らないことがたくさんあると感じた。それから、毎日図鑑を読むようになった。"},
+ {k:"nn",ctx:"入学後の段落",s:["本校では、海での実習に積極的に取り組みたい。","そして、魚を育てる技術や海の環境を調べる方法、それから船の操縦や安全の決まり、さらに寮での生活の仕方など、いろいろなことを学んで、将来の仕事につなげていきたいと思っているし、仲間もたくさん作りたい。","この三年間を、夢への第一歩にしたい。"],bad:1,why:"長すぎるうえに、いろいろ並べて、一番学びたいことがぼやけている。しぼって書く。",fix:"特に、魚を育てる技術と海の環境を調べる方法を学び、将来の仕事につなげたい。"},
+ {k:"dn",ctx:"第1段落（結論）",s:["私は、学校生活でコミュニケーションが大切なのは、仲間と力を合わせるためだと考える。","本校に入学したら、寮で毎日あいさつをしたい。","言葉にしなければ、思いは相手に伝わらないからだ。"],bad:1,why:"入学後のことは最後の段落に書く。結論の段落に入れると、流れがくずれる。",fix:"（この文は第4段落「入学後」に移す）"},
+ {k:"dn",ctx:"第2段落（体験）",s:["中学一年生のとき、私は合唱コンクールの指揮者になった。","練習では、なかなか声がそろわなかった。","将来は、人をまとめる仕事に就きたい。","そこで、パートごとに練習する時間をつくった。"],bad:2,why:"体験の段落の途中に将来の話が入り、流れが止まっている。",fix:"（この文は消すか、最後の段落に移す）"},
+ {k:"dn",ctx:"第3段落（学び）",s:["この経験から、失敗しても原因を考えれば、次につなげられると学んだ。","中学二年生の四月、私は理科の実験で失敗した。","失敗をおそれずに挑戦することが、成長につながるのである。"],bad:1,why:"体験の始まりの文が、学びの段落に入っている。体験は第2段落に書く。",fix:"（この文は第2段落「体験」に移す）"}
+];
+const AKAKEYS=()=>Object.keys(AKAK).map(k=>"r:"+k);
+let K;
+function pickAka(kind,used){const v=AKA.map((a,i)=>({...a,i})).filter(a=>a.k===kind);const c=v.filter(a=>!used.has(a.i));
+ return shuffle(c.length?c:v).sort((a,b)=>(S.seen["r"+a.i]||0)-(S.seen["r"+b.i]||0))[0]}
+function startAka(){begin();S.seen.open_aka=1;save();const used=new Set();const ks=prior(AKAKEYS()).slice(0,5);
+ K={list:ks.map(k=>{const a=pickAka(k.slice(2),used);used.add(a.i);return {...a,retry:false,due:isDue(k)}}),i:0,ok:0,combo:0,gained:0,used,retries:0};akaQ()}
+function akaQ(){view="aka";const a=K.list[K.i];K.done=false;
+ app.innerHTML=`${topbar("赤ペン先生",`${K.i+1} / ${K.list.length}`)}
+ <div class="tags"><span class="tag">${esc(a.ctx)}</span>${a.retry?'<span class="tag retry">やり直し：別の問題で</span>':a.due?'<span class="tag rev">復習</span>':""}</div>
+ <p class="howto">友達の作文の一部だよ。<b>直したほうがいい文が1つ</b>ある。赤ペンでその文をタップしよう。</p>
+ <div class="sheet akasheet">${a.s.map((t,i)=>`<span class="asent" role="button" tabindex="0" data-i="${i}">${esc(t)}</span>`).join("")}</div>
+ <div id="fb"></div>`;bindBack();window.scrollTo(0,0);
+ app.querySelectorAll(".asent").forEach(b=>{b.onclick=()=>akaAns(+b.dataset.i);b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();b.click()}}})}
+function akaAns(i){if(K.done)return;K.done=true;const a=K.list[K.i];const ok=i===a.bad;S.seen["r"+a.i]=(S.seen["r"+a.i]||0)+1;
+ app.querySelectorAll(".asent").forEach((b,j)=>{if(j===a.bad)b.classList.add("abad");else if(j===i)b.classList.add("amiss")});
+ if(!a.retry)grade("r:"+a.k,ok);
+ if(ok){if(!a.retry)K.ok++;K.combo++;const xp=(a.retry?6:12)+Math.min(10,(K.combo-1)*2);K.gained+=xp;addXP(xp);sOK();combo(K.combo);catchFish()}
+ else{K.combo=0;sNG();WR.push("赤ペン："+AKAK[a.k]);const v=pickAka(a.k,K.used);K.used.add(v.i);K.list.push({...v,retry:true});K.retries++}
+ document.getElementById("fb").innerHTML=`<div class="fb ${ok?"good":"bad"}"><h3>${ok?"見つけた！":"おしい！赤い波線の文が直すところ"}</h3><div class="small" style="font-weight:700">【${AKAK[a.k]}】</div>${esc(a.why)}<div class="fixbox"><b>直すと：</b>${esc(a.fix)}</div>${ok?"":`<div class="again">「${AKAK[a.k]}」の別の問題が、このあともう一度出るよ。</div>`}</div>
+ <button class="bigbtn" id="nx" style="margin-top:10px">${K.i+1<K.list.length?"つぎへ":"結果を見る"}</button>`;
+ document.getElementById("nx").onclick=()=>{K.i++;if(K.i<K.list.length)akaQ();else{grade("s:aka",K.retries===0);const first=K.list.length-K.retries;const bonus=K.retries===0?30:0;if(bonus){K.gained+=bonus;S.xp+=bonus;save()}
+  finish("aka",K.gained,`${first}問中 ${K.ok}問 一発で発見`+(K.retries?`／やり直し ${K.retries}問クリア`:""),bonus?"全問一発ボーナス +30 XP":"")}};
+ document.getElementById("nx").scrollIntoView({block:"nearest",behavior:"smooth"})}
+
+GAMES.aka={name:"赤ペン先生",icon:"赤",col:"#c0392b",desc:"友達の作文から、直したほうがいい文を見つける",keys:AKAKEYS,start:()=>startAka()};
+GAMES.lib={name:"作文図書館",icon:"本",col:"#2f7d4f",desc:"いろいろなお手本作文を読んで、3問に答える",keys:LIBK,start:()=>startLib()};
+{const ord=["tag","aka","puz","plan","bet","lib","mock"];const g={};ord.forEach(k=>{if(GAMES[k])g[k]=GAMES[k]});Object.keys(GAMES).forEach(k=>delete GAMES[k]);Object.assign(GAMES,g);}
+
 home();syncRestore();
 (()=>{const seq=[];
+ if(S.xp>0&&!S.ann.includes("renew3")){S.ann.push("renew3");save();
+  seq.push(()=>{sDAY();return ovBox(`<div class="sm">冬休み前の大型アップデート</div><div class="big">NEW<br>ゲーム登場！</div><div class="mid">「赤ペン先生」<br>「作文図書館」</div><div class="sm">過去問が3年分（令和2〜4年度）追加。<br>「探究」「社会」の新ジャンルの問題も出るよ。<br>今日のミッションは日替わりになったよ。</div>`)})}
  if(S.xp>0&&!S.ann.includes("renew2")){S.ann.push("renew2");save();const done1=FISH.slice(0,CH1).every(f=>S.zukan[f.n]);
   seq.push(()=>{sDAY();return ovBox(`${done1?'<div class="sm">図鑑コンプリート、おめでとう！</div>':""}<div class="big">図鑑<br>リニューアル！</div><div class="mid">新しい魚が${FISH.length-CH1}種</div><div class="sm">新エリア「伊豆諸島」「北の海」「南の海」が登場。<br>問題も新しくなったよ。めざせ、全${FISH.length}種！</div>`,"whale")})}
  newUnlocks().forEach(u=>{if(S.xp>0)seq.push(ovUnlock(u))});
