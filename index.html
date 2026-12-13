@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>作文フィッシング</title>
-<meta name="claude:search" content="高校推薦入試の作文を練習するゲーム型の学習アプリ。問題文の問いと条件を見分ける、段落を並べる、良い文を選ぶ、友達の作文のまちがいを見つける、お手本作文を読むなどのゲームで、正解すると魚が釣れて図鑑が集まる。明るい海図風の画面。">
+<meta name="claude:search" content="高校推薦入試の作文と面接を練習するゲーム型の学習アプリ。問題文の問いと条件を見分ける、段落を並べる、友達の作文のまちがいを見つける、面接の良い答え方を選ぶ、声に出して面接練習するなどのゲームで、正解すると魚が釣れて図鑑が集まる。明るい海図風の画面。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -256,6 +256,10 @@ canvas.spr{image-rendering:pixelated}
 .libtext p{margin:8px 0;font-size:15px;line-height:1.9}
 .librole{display:inline-block;color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;line-height:1.7}
 .libq{font-size:18px;margin:4px 0}
+.menq{background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.7}
+.menq.big{font-size:20px}
+.menwho{display:block;font-size:12px;color:#bcd3e3;margin-bottom:2px}
+.menf{margin-top:8px;font-size:14px;color:var(--q);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 </style>
 
@@ -1523,7 +1527,7 @@ const tierOK=t=>t===1||(t===2&&isOpen("t2"))||(t===3&&isOpen("t3"));
 
 /* ===== 連続チャレンジ（その日のミッションを全部クリアした日） ===== */
 function missionKeys(){if(!isOpen("plan"))return["tag","puz","bet"];const n=Math.floor(new Date().setHours(0,0,0,0)/864e5);
- const R=[["tag","puz","bet"],["aka","plan","lib"],["tag","lib","bet"],["aka","puz","plan"]];return R[((n%4)+4)%4]}
+ const R=[["tag","puz","men"],["aka","plan","lib"],["tag","lib","men"],["aka","puz","bet"],["men","plan","bet"]];return R[((n%5)+5)%5]}
 function streak(){let n=0,d=new Date();if(!(S.days[ymd(d)]||{}).bonus)d.setDate(d.getDate()-1);while((S.days[ymd(d)]||{}).bonus){n++;d.setDate(d.getDate()-1)}return n}
 const nextItem=()=>ITEMS.find(i=>!S.items[i.name]);
 
@@ -1629,6 +1633,9 @@ function home(){view="home";const L=lvOf(S.xp),t=titleOf(L),d=today(),mk=mission
  ${skillPanel()}
  <section class="card"><h2>たからばこ</h2><p class="small" style="margin:2px 0 10px">その日のミッションを全部クリアした日が続くと、たからものが手に入ります。</p><div class="shelf" id="items"></div></section>
  <section class="card"><h2>称号コレクション</h2><div class="shelf" id="shelf" style="margin-top:8px"></div></section>
+ <section class="card"><h2>面接（300点）の評価の観点</h2>
+   <ul class="kanten" style="margin-top:6px">${Object.keys(MENK).map(k=>`<li><b>${MENK[k]}</b>：${MENKD[k]}</li>`).join("")}</ul>
+   <p class="small" style="margin:8px 0 0">特に「集団生活を送るうえで大切なこと」は、自分の体験を入れて話せるようにしよう。作文で使う体験は、面接でもそのまま使える。</p></section>
  <section class="card"><h2>合格作文の「型」</h2>
    <ol class="kanten" style="margin-top:6px">
     <li><b>結論</b>：一つめの問いに、最初の一文で答える</li>
@@ -1653,7 +1660,7 @@ function gcard(k,d){const g=GAMES[k];const locked=g.lock&&!isOpen(g.lock);const 
  const st=locked?`<span class="check">LOCK</span>`:d[k]?`<span class="check on">CLEAR</span>`:rev?`<span class="check rev">復習 ${rev}</span>`:`<span class="check">未</span>`;
  const u=g.lock&&UNL.find(x=>x.id===g.lock);
  return `<button class="gcard ${locked?"locked":""}" data-g="${k}" ${locked?'aria-disabled="true"':""}><span class="gicon" style="background:${g.col}">${g.icon}</span><span><span class="gname">${g.name}</span>${isNew?'<span class="newbadge">NEW</span>':""}<br><span class="gdesc">${locked?`Lv.${u.lv} か ${md(u.date)} で解放`:g.desc}</span></span>${st}</button>`}
-function skillPanel(){const list=[["s:tag","問いと条件を見分ける"],["s:puz","段落の組み立て"],["s:aka","まちがいを見つける"],["s:lib","作文を読み取る"],...(isOpen("plan")?[["s:plan","設計図づくり"]]:[]),...BETK().map(k=>[k,SKILLS[k.slice(2)]])];
+function skillPanel(){const list=[["s:tag","問いと条件を見分ける"],["s:puz","段落の組み立て"],["s:aka","まちがいを見つける"],["s:lib","作文を読み取る"],["s:men","面接の答え方"],...Object.keys(MENK).map(k=>["m:"+k,"面接："+MENK[k]]),...(isOpen("plan")?[["s:plan","設計図づくり"]]:[]),...BETK().map(k=>[k,SKILLS[k.slice(2)]])];
  const m=list.filter(([k])=>stars(k)>=4).length;
  return `<section class="card"><div class="sec-h"><h2>身についた力</h2><span class="small">マスター ${m} / ${list.length}</span></div>
  <p class="small" style="margin:2px 0 8px">一発で正解すると★が1つ増え、次の復習までの日数が延びます。まちがえると★0に戻り、次の日にまた出ます。★4つでマスター。</p>
@@ -1831,7 +1838,7 @@ function mockCheck(){view="mockc";const used=50*60-M.left;
 const SYNC_URL="https://script.google.com/macros/s/AKfycbxDXgTr7EMq58QXpMf3fVPlQnsrI9eF3fwIID66se76HalJnp67muJDtJH3FdFspFNS/exec";
 const canSync=()=>/^https:\/\/script\.google\.com\//.test(SYNC_URL);
 function makeSummary(){const L=lvOf(S.xp);const days={};for(let i=0;i<28;i++){const k=addDays(-i);const d=S.days[k];if(d){days[k]=d.bonus?2:Object.keys(d).length?1:0}}
- const sk=[["s:tag","問いと条件を見分ける"],["s:puz","段落の組み立て"],["s:aka","まちがいを見つける"],["s:lib","作文を読み取る"],...(isOpen("plan")?[["s:plan","設計図づくり"]]:[]),...BETK().map(k=>[k,SKILLS[k.slice(2)]])];
+ const sk=[["s:tag","問いと条件を見分ける"],["s:puz","段落の組み立て"],["s:aka","まちがいを見つける"],["s:lib","作文を読み取る"],["s:men","面接の答え方"],...Object.keys(MENK).map(k=>["m:"+k,"面接："+MENK[k]]),...(isOpen("plan")?[["s:plan","設計図づくり"]]:[]),...BETK().map(k=>[k,SKILLS[k.slice(2)]])];
  const u=UNL.find(x=>x.id==="mock");const wbn=S.mock.filter(m=>m.date>=WB_START&&m.date<=WB_END).length;
  return {lv:L,title:titleOf(L).name,xp:S.xp,streak:streak(),zukan:zCount(),zukanAll:FISH.length,items:Object.keys(S.items),
   missions:missionKeys().map(k=>({name:GAMES[k].name,done:!!today()[k]})),days,
@@ -2052,8 +2059,200 @@ GAMES.aka={name:"赤ペン先生",icon:"赤",col:"#c0392b",desc:"友達の作文
 GAMES.lib={name:"作文図書館",icon:"本",col:"#2f7d4f",desc:"いろいろなお手本作文を読んで、3問に答える",keys:LIBK,start:()=>startLib()};
 {const ord=["tag","aka","puz","plan","bet","lib","mock"];const g={};ord.forEach(k=>{if(GAMES[k])g[k]=GAMES[k]});Object.keys(GAMES).forEach(k=>delete GAMES[k]);Object.assign(GAMES,g);}
 
+/* ===== 面接練習（個人面接の評価の観点に合わせる） ===== */
+const MENK={com:"コミュニケーション能力",shi:"思考力・判断力・表現力",kyo:"協調性・将来性・リーダーシップ",dou:"出願の動機・進路実現に向けた意欲",kih:"規範意識・生活態度"};
+const MENKD={com:"質問の意味を正しく理解し、自分の考えを正しく伝えられる",shi:"知識を組み合わせて考え、筋道を立ててわかりやすく説明できる",kyo:"仲間と協力し、中学校での成果を生かし、人を動かして解決できる",dou:"受検の理由がはっきりしていて、困難があっても乗り越えようとする",kih:"ルールを守り、しっかりとした学校生活を送ろうとする"};
+const MEN=[
+ {k:"dou",q:"本校を志望した理由を教えてください。",
+  g:"はい。私は水産・海洋について、実際の海で学びたいと考えて志望しました。小さいころから釣りが好きで、魚が減っているというニュースを見てから、魚を守りながらとる方法に関心をもちました。本校では、海での実習を通して、資源を守る漁業について学びたいです。",
+  gw:"結論→きっかけの体験→本校で学びたいこと、の順。なぜ本校なのかがはっきりしている。",
+  b:[["家から離れて、寮で一人で生活してみたかったからです。親にもすすめられましたし、自然の多いところで高校生活を送るのも楽しそうだと思ったので、いいなと思いました。","自分の学びたいことが入っていない。「親にすすめられた」「楽しそう」だけでは、自分の意思が伝わらない。"],
+     ["海が好きだからです。本校に入ったら、いろいろがんばりたいと思います。よろしくお願いします。","理由が短く、なぜ本校なのかがわからない。「いろいろがんばる」もあいまい。"]],
+  f:"ほかの高校ではなく、なぜ本校なのですか。"},
+ {k:"dou",q:"将来の夢を教えてください。",
+  g:"はい。私の夢は、海の資源を守る仕事に就くことです。漁港で、昔より魚が減ったと漁師さんから聞いたことがきっかけです。そのために、本校で魚の生態と漁業の技術を学びたいです。",
+  gw:"夢→きっかけ→本校での学び、がつながっている。",
+  b:[["まだはっきり決まっていません。高校に入ってから、いろいろな授業を受けてみて、ゆっくり考えようと思っています。","決まっていなくても、今の関心や方向は伝えたい。「ゆっくり考える」は意欲が弱く見える。"],
+     ["お金をたくさんかせげる仕事がしたいです。そのために、勉強をがんばります。","本校での学びとつながっていない。進路と学びを結びつけて話す。"]],
+  f:"その夢のために、今している努力はありますか。"},
+ {k:"dou",q:"高校生活で困難にぶつかったら、どうしますか。",
+  g:"はい。まず、何が原因なのかを考えます。それでも難しいときは、先生や仲間に相談します。中学校の部活動で記録が伸びなかったとき、練習を見直して乗り越えた経験があるので、あきらめずに取り組みます。",
+  gw:"どう行動するかを順番に話し、体験を根拠にしている。",
+  b:[["困難にぶつからないように、無理をしないで、自分にできることだけをして生活したいと思います。","困難を避ける答えは、意欲が弱く見える。乗り越え方を話す。"],
+     ["がんばります。絶対にあきらめません。気合いで乗り越えます。","気持ちだけで、具体的にどうするかがない。体験を根拠にする。"]],
+  f:"これまでに困難を乗り越えた経験を教えてください。"},
+ {k:"dou",q:"家族と離れて生活することに、不安はありませんか。",
+  g:"はい。少し不安はあります。でも、自分のことを自分でできるようになる良い機会だと考えています。今から、朝は自分で起き、洗濯も手伝うようにして準備しています。",
+  gw:"不安を正直に認めたうえで、前向きな考えと今している準備を話している。",
+  b:[["まったく不安はありません。早く家を出て、一人で自由に生活したいです。","強がりに聞こえ、家族への感謝も伝わらない。不安を認めたうえで、準備していることを話す。"],
+     ["すごく不安です。ホームシックになったら、すぐ家に帰りたくなると思います。","不安だけで終わっている。どう乗り越えるかを話す。"]],
+  f:"寮生活のために、今準備していることはありますか。"},
+ {k:"dou",q:"大島にどんなイメージをもっていますか。",
+  g:"はい。火山と海に囲まれた、自然の豊かな島だと思います。三原山や、魚がたくさんとれる海があると調べて知りました。大島の自然の中で、教室では学べないことを体験したいです。",
+  gw:"調べたことをもとに話し、入学後の意欲につなげている。",
+  b:[["遠くて、少し不便そうなイメージです。","否定的な印象だけを話すと、入学の意欲が伝わらない。"],
+     ["よくわかりません。まだ行ったことがないので、想像がつきません。","行ったことがなくても、調べたことを話せるように準備する。"]],
+  f:"大島でやってみたいことはありますか。"},
+ {k:"dou",q:"最後に、何か言っておきたいことはありますか。",
+  g:"はい。私は本校で海について学び、将来は海の資源を守る仕事に就きたいと考えています。入学したら、実習にも寮生活にも全力で取り組みます。本日はありがとうございました。",
+  gw:"最後のチャンスに、意欲を短くまとめ、お礼で終えている。",
+  b:[["特にありません。","チャンスを生かしたい。意欲をもう一度短く伝える。"],
+     ["えっと、なんでもいいですか。じゃあ、部活は何がありますか。","話し言葉で、準備不足に見える。質問するなら、事前に調べたうえでていねいに。"]],
+  f:""},
+ {k:"kyo",q:"集団生活を送るうえで、大切なことは何だと思いますか。",
+  g:"はい。相手を思いやって行動することだと思います。林間学校で班長をしたとき、片付けをしない人に理由を聞くと、疲れて何をすればいいかわからなかったとわかりました。分担表を作って解決したので、寮生活でも相手の事情を考えて行動したいです。",
+  gw:"結論→体験→入学後、の型。「思いやり」を体験で証明している。",
+  b:[["自分のことは自分でやることだと思います。人に迷惑をかけなければ、それぞれが好きなように過ごしていいと思うので、あまり人のことには口を出さないようにしたいです。","考えの一部としてはよいが、仲間と協力する視点がない。体験もない。"],
+     ["みんなと仲良くすることです。けんかをしないように、気をつけたいです。","あいまいで、なぜ大切か、どう行動するかがない。"]],
+  f:"寮生活で、仲間と意見が合わなかったらどうしますか。"},
+ {k:"kyo",q:"寮で、同じ部屋の人とトラブルになったらどうしますか。",
+  g:"はい。まず相手の話を最後まで聞き、何が原因なのかを考えます。自分にも悪いところがあれば謝り、二人で部屋の決まりを話し合います。それでも解決しないときは、寮の先生に相談します。",
+  gw:"話し合い→自分も振り返る→それでもだめなら相談、と順を追っている。",
+  b:[["すぐに先生に言って、部屋を替えてもらいます。","自分で解決しようとする姿勢がない。まずは話し合う。"],
+     ["がまんします。相手に合わせていれば、トラブルにはならないと思います。","がまんだけでは解決しない。話し合って、お互いが気持ちよく過ごす方法を考える。"]],
+  f:"あなたが相手を怒らせてしまったときは、どうしますか。"},
+ {k:"kyo",q:"班やグループで意見が分かれたとき、あなたはどうしますか。",
+  g:"はい。まず、それぞれの意見の理由を聞きます。そのうえで、みんなが納得できる案がないかを話し合います。調べ学習の発表で意見が分かれたとき、両方のよいところを合わせた案にして、まとまったことがあります。",
+  gw:"理由を聞く→話し合う→体験、で協調性が伝わる。",
+  b:[["多数決で決めます。そのほうが早いからです。","多数決も方法の一つだが、理由を聞く姿勢がない。少数の意見も大切にする。"],
+     ["自分の意見が正しいと思ったら、まわりに何と言われても、最後まで自分の意見を通すようにしています。","協調性が感じられない。相手の意見を聞いたうえで考える。"]],
+  f:"そのとき、あなたはどんな役割をしましたか。"},
+ {k:"kyo",q:"中学校生活で一番がんばったことは何ですか。",
+  g:"はい。部活動のバスケットボールです。副部長として、練習に来なくなった部員と一人ずつ話し、練習メニューを一緒に考えました。その結果、最後の大会では全員でベスト8に入りました。",
+  gw:"一つにしぼり、自分の行動と結果を具体的に話している。",
+  b:[["部活です。毎日練習して、すごくがんばりました。","具体的な内容がなく、話し言葉（「部活」「すごく」）もある。"],
+     ["勉強も部活動も行事も、全部がんばりました。どれも大切な思い出で、一つにはしぼれません。","一つにしぼれていない。何をがんばったのかが伝わらない。"]],
+  f:"その経験は、本校でどのように生かせますか。"},
+ {k:"kyo",q:"あなたが中学校で、人の役に立った経験を教えてください。",
+  g:"はい。地域の清掃活動に毎月参加しています。最初は一人で参加していましたが、友達を誘い、今では五人で続けています。地域の方から声をかけていただき、続けることの大切さを感じています。",
+  gw:"人を巻きこんだ体験は「人を動かす力（リーダーシップ）」の証拠になる。",
+  b:[["人の役に立ったことは、あまりないと思います。","小さなことでもいいので、具体的な体験を準備しておく。"],
+     ["友達が困っているとき、よく助けてあげています。みんなから感謝されています。","具体的な場面がなく、自慢に聞こえてしまう。"]],
+  f:"その活動で、大変だったことは何ですか。"},
+ {k:"kih",q:"本校には、寮や学校の決まりがたくさんあります。決まりについてどう思いますか。",
+  g:"はい。決まりは、全員が安全に、気持ちよく生活するためにあると思います。特に海での実習では、決まりを守ることが命を守ることにつながります。決まりの意味を理解して、しっかり守りたいです。",
+  gw:"決まりの「意味」を自分の言葉で話し、海の学校らしさにつなげている。",
+  b:[["正直、決まりが多いのは少し大変だと思います。でも、入学したら、がんばって守るようにしたいです。","「正直、大変」と最初に言うと、前向きな印象が弱くなる。決まりの意味を話す。"],
+     ["決まりは守るものなので、守ります。","理由がなく、考えが伝わらない。なぜ大切かを自分の言葉で話す。"]],
+  f:"決まりを破っている友達を見たら、どうしますか。"},
+ {k:"kih",q:"ふだんの生活で、気をつけていることはありますか。",
+  g:"はい。時間を守ることです。部活動の朝練習に遅れないよう、前の日に持ち物をそろえ、決まった時間に寝るようにしています。寮生活でも、この習慣を続けたいです。",
+  gw:"具体的な行動と、寮生活へのつながりがある。",
+  b:[["特にありません。ふつうに生活しています。","生活態度を見る質問。日ごろの習慣を一つ準備しておく。"],
+     ["健康に気をつけています。夜はゲームをして、遅くまで起きていることが多いですが、朝ご飯はちゃんと食べています。","自分の生活の乱れを話してしまっている。前向きな習慣を話す。"]],
+  f:"寮では、朝起きる時間が決まっています。大丈夫ですか。"},
+ {k:"shi",q:"最近気になったニュースはありますか。",
+  g:"はい。サンマがあまりとれなくなっているというニュースです。原因として、海水温の上昇などが考えられていると知りました。本校で学んで、魚の資源を守る方法を考えたいと思いました。",
+  gw:"ニュース→原因（知識）→自分の考え・学び、と筋道を立てている。",
+  b:[["特にありません。ニュースはあまり見ません。","答えがないと、社会への関心がないと受け取られる。日ごろからニュースを見ておく。"],
+     ["芸能人の結婚のニュースです。前から好きな人だったので、とてもびっくりしましたし、友達ともたくさん話しました。","感想だけで、自分の考えや学びとつながっていない。できれば海や社会に関係する話題を選ぶ。"]],
+  f:"その問題を解決するには、どうしたらよいと思いますか。"},
+ {k:"shi",q:"あなたの長所と短所を教えてください。",
+  g:"はい。長所は、最後まであきらめない粘り強さです。短所は、考えこみすぎて行動が遅くなることです。短所を直すために、やることを紙に書き出し、順番を決めてすぐ動くようにしています。",
+  gw:"短所と、それを直す努力をセットで話している。",
+  b:[["長所は特にありません。短所はたくさんあって、朝が弱いことや、すぐにあきることです。","長所が言えないと自信がなく見える。短所だけ並べるのも印象がよくない。"],
+     ["長所は優しいところで、短所はないと思います。","短所がないという答えは、自分を見つめていないように聞こえる。"]],
+  f:"その長所が表れた場面を教えてください。"},
+ {k:"shi",q:"中学校で失敗したことと、そこから学んだことを教えてください。",
+  g:"はい。合唱コンクールで指揮者をしたとき、最初は注意ばかりして、クラスの雰囲気が悪くなりました。そこで、良いところをほめるようにしたら、練習に前向きになってくれました。人を動かすには、相手を認めることが大切だと学びました。",
+  gw:"失敗→どう変えたか→学び、の筋道がはっきりしている。",
+  b:[["失敗したことはあまりありません。いつも準備をしっかりしているからです。","失敗がないという答えは、自分を振り返っていないように聞こえる。"],
+     ["テストで悪い点をとって、親におこられました。次はがんばろうと思いました。","学んだことが浅く、どう行動を変えたかが伝わらない。"]],
+  f:"その学びを、本校でどう生かしますか。"},
+ {k:"com",q:"（面接の最初）受検番号と名前を言ってください。",
+  g:"はい。受検番号〇〇番、〇〇〇〇です。よろしくお願いいたします。",
+  gw:"「はい」→聞かれたことだけを短く→あいさつ。",
+  b:[["あ、〇〇番です。〇〇です。","「あ」などの言葉は入れない。最初に「はい」と返事をし、最後に「よろしくお願いいたします」。"],
+     ["〇〇中学校から来ました〇〇〇〇です。今日はとても緊張していますが、精一杯がんばりたいと思いますので、どうぞよろしくお願いします。","聞かれたのは受検番号と名前。聞かれたことに短く正確に答えるのが大切。"]],
+  f:""},
+ {k:"com",q:"質問の意味がわからなかったとき、どうしますか。",
+  g:"「申し訳ありません。もう一度お聞きしてもよろしいでしょうか。」とていねいに聞き直す。",
+  gw:"「質問の意味を正しく理解する」のも評価の観点。わからないまま答えるより、聞き直すほうがよい。",
+  b:[["わからないまま、思いついたことを答える。","質問とずれた答えになり、評価が下がる。"],
+     ["「え？なんですか？」と聞き返す。","言葉づかいが面接にふさわしくない。"]],
+  f:""},
+ {k:"com",q:"あなたの自己PRをしてください。",
+  g:"はい。私の強みは、疑問をそのままにせず調べる探究心です。釣りで、朝と昼で釣れる魚がちがうことに気づき、三年間記録を続けてきました。本校でも、この探究心を生かして研究に取り組みたいです。",
+  gw:"強みを一つにしぼり、根拠の体験と入学後をつなげている。",
+  b:[["私は明るくて、優しくて、努力家で、責任感があって、友達も多いです。","長所を並べるだけで、根拠になる体験がない。一つにしぼって具体的に。"],
+     ["自己PRカードに書いたとおりです。","カードの内容を、自分の言葉で話せるように準備する。"]],
+  f:"その探究心が生きた場面を、もう一つ教えてください。"}
+];
+const MENITEMK=()=>MEN.map((_,i)=>"n:"+i);
+let MN;
+function pickMen(kan,used){const v=MEN.map((m,i)=>({...m,i})).filter(m=>m.k===kan);const c=v.filter(m=>!used.has(m.i));return shuffle(c.length?c:v)[0]}
+function startMen(){begin();S.seen.open_men=1;save();
+ const ks=prior(MENITEMK()).slice(0,5);const used=new Set(ks.map(k=>+k.slice(2)));
+ MN={list:ks.map(k=>({...MEN[+k.slice(2)],i:+k.slice(2),retry:false,due:isDue(k)})),i:0,ok:0,combo:0,gained:0,used,retries:0};menQ()}
+function menQ(){view="men";const m=MN.list[MN.i];MN.ord=shuffle([0,1,2]);
+ const opt=n=>n===0?m.g:m.b[n-1][0];
+ app.innerHTML=`${topbar("面接ベスト回答",`${MN.i+1} / ${MN.list.length}`)}
+ <div class="tags"><span class="tag">${MENK[m.k]}</span>${m.retry?'<span class="tag retry">やり直し：別の質問で</span>':m.due?'<span class="tag rev">復習</span>':""}</div>
+ <div class="menq"><span class="menwho">面接官</span>${esc(m.q)}</div>
+ <p class="howto">いちばん良い答え方はどれ？</p>
+ <div class="choices">${MN.ord.map((n,j)=>`<button class="choice" data-n="${n}"><span class="ab">${"ABC"[j]}</span><span>${esc(opt(n))}</span></button>`).join("")}</div>
+ <div id="fb"></div>`;bindBack();window.scrollTo(0,0);
+ app.querySelectorAll(".choice").forEach(b=>b.onclick=()=>menAns(+b.dataset.n))}
+function menAns(n){const m=MN.list[MN.i];const ok=n===0;
+ app.querySelectorAll(".choice").forEach(b=>{b.disabled=true;const x=+b.dataset.n;if(x===0)b.classList.add("right");else if(x===n)b.classList.add("wrong")});
+ if(!m.retry){grade("n:"+m.i,ok);grade("m:"+m.k,ok)}
+ if(ok){if(!m.retry)MN.ok++;MN.combo++;const xp=(m.retry?6:12)+Math.min(10,(MN.combo-1)*2);MN.gained+=xp;addXP(xp);sOK();combo(MN.combo);catchFish()}
+ else{MN.combo=0;sNG();WR.push("面接："+m.q.slice(0,16));const v=pickMen(m.k,MN.used);MN.used.add(v.i);MN.list.push({...v,retry:true});MN.retries++}
+ document.getElementById("fb").innerHTML=`<div class="fb ${ok?"good":"bad"}"><h3>${ok?"正解！":"ざんねん"}</h3>
+  ${ok?"":`<div><b>選んだ答えの問題点：</b>${esc(m.b[n-1][1])}</div>`}
+  <div style="margin-top:6px"><b>良い答えのポイント：</b>${esc(m.gw)}</div>
+  ${m.f?`<div class="menf">こう聞き返されるかも：「${esc(m.f)}」</div>`:""}
+  <button class="bigbtn teal" id="say" style="margin-top:10px">声に出して言ってみる（30秒）</button><div class="timer" id="stm" hidden>0:30</div>
+  ${ok?"":`<div class="again">「${MENK[m.k]}」の別の質問が、このあともう一度出るよ。</div>`}</div>
+  <button class="bigbtn" id="nx" style="margin-top:10px">${MN.i+1<MN.list.length?"つぎへ":"結果を見る"}</button>`;
+ document.getElementById("say").onclick=()=>{const el=document.getElementById("stm");el.hidden=false;let t=30;stopTimer();
+  TM=setInterval(()=>{t--;if(!el.isConnected){stopTimer();return}el.textContent="0:"+String(Math.max(0,t)).padStart(2,"0");el.classList.toggle("warn",t<=5);if(t<=0){stopTimer();tone(880,.25)}},1000)};
+ document.getElementById("nx").onclick=()=>{stopTimer();MN.i++;if(MN.i<MN.list.length)menQ();else{grade("s:men",MN.retries===0);const first=MN.list.length-MN.retries;const bonus=MN.retries===0?30:0;if(bonus){MN.gained+=bonus;S.xp+=bonus;save()}
+  finish("men",MN.gained,`${first}問中 ${MN.ok}問 一発正解`+(MN.retries?`／やり直し ${MN.retries}問クリア`:""),bonus?"全問一発正解ボーナス +30 XP":"")}};
+ document.getElementById("nx").scrollIntoView({block:"nearest",behavior:"smooth"})}
+
+/* 面接本番練習（ひとりで／おうちの人が面接官） */
+const MCHK=["最初に「はい」と返事をし、結論から話せた","理由やきっかけの体験を入れて話せた","入学後や将来への意欲を伝えられた","ていねいな言葉で話せた（です・ます、「えっと」「あ」なし）","声の大きさ・姿勢・目線がよかった","集団生活で大切なことを、自分の言葉で話せた"];
+let MK;
+function startMock2(){begin();S.seen.open_men2=1;save();
+ view="men2";app.innerHTML=`${topbar("面接本番練習","")}
+ <div class="rule">本番の個人面接と同じように、質問に声に出して答える練習です。質問は6つ。最初の名前、志望理由、<b>集団生活で大切なこと</b>は必ず出ます。</div>
+ <div class="games"><button class="gcard" id="solo"><span class="gicon" style="background:var(--teal)">1人</span><span><span class="gname">ひとりで練習</span><br><span class="gdesc">質問を読んで、声に出して答える</span></span></button>
+ <button class="gcard" id="duo"><span class="gicon" style="background:var(--navy)">2人</span><span><span class="gname">おうちの人が面接官</span><br><span class="gdesc">面接官が質問を読み上げ、聞き返しもする</span></span></button></div>`;
+ bindBack();
+ const go=who=>{const fixed=[16,0,6];const rest=shuffle(MEN.map((_,i)=>i).filter(i=>!fixed.includes(i)&&i!==17&&i!==5)).slice(0,2);
+  MK={who,qs:[...fixed,...rest,5].map(i=>MEN[i]),i:0,start:Date.now()};mockQ()};
+ document.getElementById("solo").onclick=()=>go("solo");document.getElementById("duo").onclick=()=>go("duo")}
+function mockQ(){view="men2";const m=MK.qs[MK.i];const duo=MK.who==="duo";
+ app.innerHTML=`${topbar("面接本番練習",`質問 ${MK.i+1} / ${MK.qs.length}`)}
+ <div class="tags"><span class="tag">${MENK[m.k]}</span><span class="tag">${duo?"面接官が読み上げる":"声に出して答える"}</span></div>
+ <div class="menq big"><span class="menwho">面接官</span>${esc(m.q)}</div>
+ ${duo?`<div class="rule"><b>面接官の方へ：</b>答えを聞いたら、必要に応じて聞き返してください。${m.f?`<br>聞き返しの例：「${esc(m.f)}」`:""}<br><span class="small">見るポイント：${esc(MENKD[m.k])}</span></div>`
+     :`<div class="rule"><b>答えの型：</b>「はい」→結論→理由・体験→入学後の意欲。<br>30〜60秒くらいで答えよう。</div>`}
+ <div class="card"><div class="timer" id="stm">0:00</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px"><button class="bigbtn teal" id="st">答え始める</button><button class="bigbtn" id="nq">${MK.i+1<MK.qs.length?"つぎの質問":"面接終了"}</button></div></div>
+ <details class="libd"><summary>良い答えの例を見る（答えたあとに）</summary><p style="font-size:15px;line-height:1.8">${esc(m.g)}</p><p class="small">${esc(m.gw)}</p></details>`;
+ bindBack();window.scrollTo(0,0);
+ document.getElementById("st").onclick=()=>{stopTimer();let t=0;const el=document.getElementById("stm");TM=setInterval(()=>{t++;if(!el.isConnected){stopTimer();return}el.textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");el.classList.toggle("warn",t>=75)},1000)};
+ document.getElementById("nq").onclick=()=>{stopTimer();MK.i++;if(MK.i<MK.qs.length)mockQ();else mockEnd()}}
+function mockEnd(){view="men2c";const duo=MK.who==="duo";const min=Math.max(1,Math.round((Date.now()-MK.start)/60000));
+ app.innerHTML=`${topbar("面接のふり返り",`約${min}分`)}
+ <p class="howto">${duo?"面接官の方が、できていたものにチェックしてください。":"自分の答え方をふり返って、できたものにチェックしよう。"}</p>
+ <ul class="checks">${MCHK.map((c,i)=>`<li><label for="mc${i}"><input type="checkbox" id="mc${i}"><span>${c}</span></label></li>`).join("")}</ul>
+ <div class="rule">面接は300点で、作文（200点）より配点が大きい。作文で書いた体験は、面接でもそのまま使えるよ。</div>
+ <button class="bigbtn" id="mend">記録する</button>`;bindBack();window.scrollTo(0,0);
+ document.getElementById("mend").onclick=()=>{const n=MCHK.filter((_,i)=>document.getElementById("mc"+i).checked).length;
+  S.mens=S.mens||[];S.mens.push({date:ymd(),who:MK.who,score:n});save();const xp=50+n*10;addXP(xp);
+  catchFish(3,"面接練習の大物");catchFish(3,"面接練習の大物");grade("s:men2",n>=5);
+  finish("men2",xp,`${duo?"おうちの人と":"ひとりで"}面接練習　チェック ${n} / ${MCHK.length}`,`面接練習 ${S.mens.length}回目`)}}
+
+GAMES.men={name:"面接ベスト回答",icon:"面",col:"#b5651d",desc:"面接の質問に、いちばん良い答え方を選ぶ",keys:MENITEMK,start:()=>startMen()};
+GAMES.men2={name:"面接本番練習",icon:"声",col:"#5b3a8a",desc:"声に出して答える。おうちの人が面接官にもなれる",keys:()=>[],start:()=>startMock2()};
+{const ord=["tag","aka","men","puz","plan","bet","lib","men2","mock"];const g={};ord.forEach(k=>{if(GAMES[k])g[k]=GAMES[k]});Object.keys(GAMES).forEach(k=>delete GAMES[k]);Object.assign(GAMES,g);}
+
 home();syncRestore();
 (()=>{const seq=[];
+ if(S.xp>0&&!S.ann.includes("renew4")){S.ann.push("renew4");save();
+  seq.push(()=>{sDAY();return ovBox(`<div class="sm">面接は300点。作文より大きい！</div><div class="big">面接練習<br>登場！</div><div class="mid">「面接ベスト回答」<br>「面接本番練習」</div><div class="sm">本番練習は、おうちの人が面接官になって<br>一緒に練習できるよ。</div>`)})}
  if(S.xp>0&&!S.ann.includes("renew3")){S.ann.push("renew3");save();
   seq.push(()=>{sDAY();return ovBox(`<div class="sm">冬休み前の大型アップデート</div><div class="big">NEW<br>ゲーム登場！</div><div class="mid">「赤ペン先生」<br>「作文図書館」</div><div class="sm">過去問が3年分（令和2〜4年度）追加。<br>「探究」「社会」の新ジャンルの問題も出るよ。<br>今日のミッションは日替わりになったよ。</div>`)})}
  if(S.xp>0&&!S.ann.includes("renew2")){S.ann.push("renew2");save();const done1=FISH.slice(0,CH1).every(f=>S.zukan[f.n]);
